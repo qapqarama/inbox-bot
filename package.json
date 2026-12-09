@@ -1,0 +1,13 @@
+{
+  "name": "inbox-bot",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "scripts": {
+    "build": "node scripts/build-app.mjs",
+    "test": "node scripts/build-app.mjs && node test/test.mjs \"$PWD\" && node test/test2.mjs \"$PWD\" && node test/test3.mjs \"$PWD\" && node test/test4.mjs \"$PWD\" && node test/test5.mjs \"$PWD\" && node test/test6.mjs \"$PWD\"",
+    "deploy": "node scripts/build-app.mjs && wrangler deploy"
+  }
+}

@@ -1,0 +1,17 @@
+name = "inbox-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "inbox-bot"
+database_id = "<your-d1-database-id>"
+
+# Бесплатный запасной «мозг» (Cloudflare Workers AI).
+[ai]
+binding = "AI"
+
+# Будильник каждые 5 минут: напоминания о делах, сбор дел (10:00, 19:00) и сводка (21:00).
+# Время меняется в src/config.js.
+[triggers]
+crons = ["*/5 * * * *"]
