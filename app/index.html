@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>QAPSHYQ // ДЕЛА</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #060708;
+    --surface: #0E1014;
+    --surface-2: #14171D;
+    --border: #1C2026;
+    --border-strong: #2A303A;
+    --amber: #E38452;
+    --amber-dim: rgba(227, 132, 82, 0.14);
+    --amber-glow: rgba(227, 132, 82, 0.36);
+    --text: #F0ECE4;
+    --text-dim: #7C838B;
+    --text-muted: #525962;
+    --red: #E05252;
+    --red-dim: rgba(224, 82, 82, 0.14);
+    --green: #68C5B3;
+    --green-dim: rgba(104, 197, 179, 0.14);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle qapqarama vertical fluted-glass darkroom backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(240, 236, 228, 0.018) 0px,
+      rgba(240, 236, 228, 0.018) 3px,
+      transparent 3px,
+      transparent 16px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 440px;
+    height: 270px;
+    background: radial-gradient(ellipse at center, rgba(227, 132, 82, 0.11) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: calc(16px + var(--safe-top)) 16px calc(104px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 4px 2px 2px;
+  }
+
+  .brand-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .rec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .home-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--amber);
+    background: var(--amber-dim);
+    border: 1px solid rgba(227, 132, 82, 0.34);
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .home-btn:active {
+    transform: scale(0.96);
+    background: rgba(227, 132, 82, 0.24);
+  }
+
+  .timecode {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* KPI Tiles (Обзор / Просроч. / Сегодня / Неделя / Жду) */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .kpi {
+    appearance: none;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .kpi-num {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .kpi-lbl {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kpi.has-late { border-color: rgba(224, 82, 82, 0.42); background: rgba(224, 82, 82, 0.08); }
+  .kpi.has-late .kpi-num { color: var(--red); }
+  .kpi.active { border-color: var(--amber); background: var(--amber-dim); }
+  .kpi.active .kpi-num { color: var(--amber); }
+  .kpi.active[data-filter="late"] { border-color: var(--red); background: var(--red-dim); }
+  .kpi.active[data-filter="late"] .kpi-num { color: var(--red); }
+  .kpi.active[data-filter="wait"] { border-color: #60A5FA; background: rgba(96, 165, 250, 0.14); }
+  .kpi.active[data-filter="wait"] .kpi-num { color: #93C5FD; }
+  .kpi.muted .kpi-num { color: var(--text-muted); }
+
+  /* Section Headers in Overview */
+  .sec-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px 2px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .sec-hd.hot { color: var(--amber); }
+  .sec-hd.wait { color: #93C5FD; }
+  .sec-toggle {
+    appearance: none;
+    width: 100%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .task-card.late-accent { border-left: 2.5px solid var(--red); }
+  .task-card.wait-accent { border-left: 2.5px solid #60A5FA; }
+
+  .btn-done-sheet {
+    appearance: none;
+    width: 100%;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    background: var(--green-dim);
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* Project Filter Chips */
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    appearance: none;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .chip.active {
+    border-color: var(--amber);
+    background: var(--amber-dim);
+    color: var(--amber);
+  }
+
+  /* Section hint */
+  .swipe-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* Task List */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .swipe-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+
+  .swipe-bg-left {
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .swipe-bg-right {
+    color: var(--amber);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .task-wrap.swiping-right { background: #102418; }
+  .task-wrap.swiping-right .swipe-bg-left { opacity: 1; }
+  .task-wrap.swiping-left { background: #261C0B; }
+  .task-wrap.swiping-left .swipe-bg-right { opacity: 1; }
+
+  .task-card {
+    position: relative;
+    z-index: 2;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    touch-action: pan-y;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, opacity 0.2s ease;
+    user-select: none;
+  }
+
+  .task-card.dragging {
+    transition: none;
+  }
+
+  .task-card:active {
+    border-color: var(--border-strong);
+  }
+
+  .task-card.today-accent {
+    border-left: 2.5px solid var(--amber);
+  }
+
+  .check-btn {
+    appearance: none;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.02);
+    color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .check-btn:hover, .check-btn.checked {
+    border-color: var(--amber);
+    background: var(--amber);
+    color: #060708;
+  }
+
+  .task-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+    word-wrap: break-word;
+  }
+
+  .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-dim);
+  }
+
+  .badge.tag {
+    color: #C7CFD9;
+    border-color: #242B38;
+  }
+
+  .badge.due {
+    color: var(--amber);
+    background: var(--amber-dim);
+    border-color: rgba(227, 132, 82, 0.30);
+  }
+
+  .badge.late {
+    color: var(--red);
+    background: var(--red-dim);
+    border-color: rgba(224, 82, 82, 0.3);
+  }
+
+  .badge.waiting {
+    color: #93C5FD;
+    background: rgba(147, 197, 253, 0.1);
+    border-color: rgba(147, 197, 253, 0.25);
+  }
+
+  .task-idx {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Empty State */
+  .empty {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+    padding: 28px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .empty-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .empty-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .empty-sub {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    max-width: 260px;
+    line-height: 1.45;
+  }
+
+  /* Completed archive toggle */
+  .done-section {
+    margin-top: 4px;
+  }
+  .done-toggle {
+    appearance: none;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    cursor: pointer;
+  }
+  .done-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    background: rgba(17, 19, 24, 0.55);
+    border: 1px solid rgba(30, 35, 45, 0.65);
+    border-radius: 10px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .done-item span {
+    text-decoration: line-through;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .restore-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Quick-Add Dock */
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 10px 16px calc(14px + var(--safe-bottom));
+    background: linear-gradient(to top, #060708 72%, rgba(6, 7, 8, 0));
+  }
+
+  .dock-inner {
+    max-width: 428px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 6px 6px 6px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+
+  .dock-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    min-width: 0;
+  }
+  .dock-input::placeholder { color: var(--text-muted); }
+
+  .dock-add-btn {
+    appearance: none;
+    border: none;
+    background: var(--amber);
+    color: #060708;
+    font-weight: 800;
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .dock-add-btn:active { transform: scale(0.94); }
+
+  /* Undo Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(74px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(20px);
+    width: calc(100% - 32px);
+    max-width: 428px;
+    background: #14171D;
+    border: 1px solid rgba(227, 132, 82, 0.45);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 30;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .toast-text {
+    font-size: 13px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toast-undo {
+    appearance: none;
+    border: none;
+    background: var(--amber-dim);
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Bottom Sheet (Edit / Move) */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 5, 7, 0.74);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%) translateY(100%);
+    width: 100%;
+    max-width: 460px;
+    background: #0E1014;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 20px 20px 0 0;
+    padding: 10px 18px calc(22px + var(--safe-bottom));
+    z-index: 50;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sheet.open {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    margin: 0 auto 2px;
+  }
+
+  .sheet-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sheet-textarea {
+    width: 100%;
+    min-height: 68px;
+    resize: none;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.4;
+    outline: none;
+  }
+  .sheet-textarea:focus { border-color: var(--amber); }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .pill.active {
+    border-color: var(--amber);
+    background: var(--amber-dim);
+    color: var(--amber);
+  }
+
+  .sheet-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-danger {
+    appearance: none;
+    border: 1px solid rgba(224, 82, 82, 0.35);
+    background: var(--red-dim);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: var(--amber);
+    color: #060708;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .tab[data-bucket="wait"] .dot { background: #6FA8DC; }
+  .status { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-align: center; min-height: 14px; }
+  .status.err { color: var(--red); }
+  .dock-input:disabled { opacity: .5; }
+  .badge.waiting { white-space: nowrap; }
+  .sheet-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div>
+      <div class="brand-kicker">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0">
+          <circle cx="12" cy="12" r="8.5" fill="none" stroke="#E38452" stroke-width="2.2" opacity="0.55"/>
+          <circle cx="12" cy="12" r="8.5" fill="none" stroke="#F0ECE4" stroke-width="1.2" stroke-dasharray="2 2"/>
+        </svg>
+        <span>500T // QAPSHYQ</span>
+      </div>
+      <div class="title-row"><h1 class="title">ДЕЛА</h1></div>
+    </div>
+    <div class="header-right">
+      <button type="button" class="home-btn" id="btn-home" style="display:none" title="Добавить на экран «Домой»" aria-label="Добавить на экран Домой">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Экран</span>
+      </button>
+      <div class="timecode" id="timecode">··.·· · ··:··</div>
+    </div>
+  </header>
+
+  <section class="kpi-row" aria-label="Сводка">
+    <button class="kpi" data-filter="late" id="kpi-late"><span class="kpi-num" id="cnt-late">0</span><span class="kpi-lbl">Просроч.</span></button>
+    <button class="kpi" data-filter="today" id="kpi-today"><span class="kpi-num" id="cnt-today">0</span><span class="kpi-lbl">Сегодня</span></button>
+    <button class="kpi" data-filter="week" id="kpi-week"><span class="kpi-num" id="cnt-week">0</span><span class="kpi-lbl">Неделя</span></button>
+    <button class="kpi" data-filter="wait" id="kpi-wait"><span class="kpi-num" id="cnt-wait">0</span><span class="kpi-lbl">⏳ Жду</span></button>
+  </section>
+
+  <div class="chips" id="chips"></div>
+  <div class="swipe-hint"><span>→ свайп: готово</span><span id="hint-left">← свайп: в сегодня / неделю</span></div>
+  <div class="status" id="status"></div>
+  <main class="list" id="list"></main>
+
+  <section class="done-section" id="done-section" style="display:none">
+    <button class="done-toggle" id="done-toggle"><span id="done-label">✓ Закрыто сегодня (0)</span><span id="done-arrow">▾</span></button>
+    <div id="done-list" style="display:none"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"><span class="toast-text" id="toast-text"></span><button class="toast-undo" id="toast-undo">↩ Вернуть</button></div>
+
+<div class="dock">
+  <form class="dock-inner" id="add-form">
+    <input class="dock-input" id="add-input" type="text" placeholder="Новое дело · #тег · «завтра в 15»…" autocomplete="off" enterkeyhint="send">
+    <button class="dock-add-btn" type="submit" aria-label="Добавить">+</button>
+  </form>
+</div>
+
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div><div class="sheet-label">Задача</div><textarea class="sheet-textarea" id="edit-title"></textarea><div class="sheet-hint" id="edit-hint"></div></div>
+  <div>
+    <div class="sheet-label">Раздел</div>
+    <div class="pill-row" id="edit-buckets">
+      <button type="button" class="pill" data-b="today">🟠 Сегодня</button>
+      <button type="button" class="pill" data-b="week">⚪️ Неделя</button>
+      <button type="button" class="pill" data-b="wait">⏳ Жду</button>
+      <button type="button" class="pill" data-b="later">▪️ Потом</button>
+    </div>
+  </div>
+  <div><div class="sheet-label">Проект</div><div class="pill-row" id="edit-tags"></div></div>
+  <button type="button" class="btn-done-sheet" id="btn-done-sheet">✓ Отметить выполненным</button>
+  <div class="sheet-actions">
+    <button type="button" class="btn-danger" id="btn-delete">Удалить</button>
+    <button type="button" class="btn-primary" id="btn-save">Сохранить</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  try { tg?.ready(); tg?.expand(); tg?.setHeaderColor('#060708'); tg?.setBackgroundColor('#060708'); } catch {}
+  const initData = tg?.initData || '';
+  const haptic = (t = 'light') => { try { tg?.HapticFeedback?.impactOccurred(t); } catch {} };
+  const $ = (id) => document.getElementById(id);
+  const BASE_TAGS = ['#арман', '#cinematica', '#acme'];
+  const NAMES = { today: 'Сегодня', week: 'Неделю', wait: 'Жду', later: 'Потом' };
+
+  const params = new URLSearchParams(location.search);
+  const startParam = tg?.initDataUnsafe?.start_param || params.get('startapp') || '';
+  let deepEditId = /^t_(\d+)$/.test(startParam) ? Number(startParam.slice(2)) : (params.get('edit') ? Number(params.get('edit')) : null);
+
+  let data = { todos: [], done: [] };
+  // activeView: 'all' (Обзор) | 'late' | 'today' | 'week' | 'wait' | 'later'
+  let activeView = 'all', activeTag = '', showLater = false, showDone = false;
+  let editing = null, draftGroup = 'today', draftTag = '';
+  let undoFn = null, toastTimer = null;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  function tick() { const d = new Date(); $('timecode').textContent = `${pad(d.getDate())}.${pad(d.getMonth() + 1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+  tick(); setInterval(tick, 30000);
+
+  function status(msg = '', err = false) { const s = $('status'); s.textContent = msg; s.className = 'status' + (err ? ' err' : ''); }
+
+  async function api(path, body) {
+    if (!initData) throw new Error('Открой «Дела» из Telegram — кнопка «Дела» в боте или «📱 Открыть» под списком.');
+    const res = await fetch('/app/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'x-telegram-init-data': initData, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || ('Ошибка ' + res.status));
+    return j;
+  }
+  async function load(quiet = false) {
+    if (!quiet) status('загружаю…');
+    try {
+      data = await api('todos');
+      status();
+      render();
+      if (deepEditId) {
+        const hit = data.todos.find((x) => x.id === deepEditId);
+        deepEditId = null;
+        if (hit) openSheet(hit);
+      }
+    } catch (e) { status(e.message, true); }
+  }
+  async function op(id, body, toastMsg, undoBody) {
+    try {
+      data = await api('todos/' + id, body); render();
+      if (toastMsg) showToast(toastMsg, undoBody ? () => op(id, undoBody) : null);
+    } catch (e) { status(e.message, true); load(true); }
+  }
+
+  function showToast(msg, undo) {
+    $('toast-text').textContent = msg; undoFn = undo;
+    $('toast-undo').style.display = undo ? '' : 'none';
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
+  }
+  $('toast-undo').onclick = () => { clearTimeout(toastTimer); $('toast').classList.remove('show'); haptic(); undoFn && undoFn(); };
+
+  const tags = () => [...new Set([...BASE_TAGS, ...data.todos.map((t) => t.tag).filter(Boolean)])];
+  const byTag = () => data.todos.filter((t) => !activeTag || t.tag === activeTag);
+
+  function renderKpis() {
+    const open = byTag();
+    const lateCnt = open.filter((t) => t.late && t.group !== 'wait').length;
+    const counts = {
+      late: lateCnt,
+      today: open.filter((t) => t.group === 'today').length,
+      week: open.filter((t) => t.group === 'week').length,
+      wait: open.filter((t) => t.group === 'wait').length,
+    };
+    for (const [k, v] of Object.entries(counts)) {
+      $('cnt-' + k).textContent = v;
+      const el = $('kpi-' + k);
+      el.classList.toggle('active', activeView === k);
+      el.classList.toggle('muted', v === 0 && activeView !== k);
+    }
+    $('kpi-late').classList.toggle('has-late', lateCnt > 0);
+    $('hint-left').textContent = activeView === 'today' ? '← свайп: в неделю' : '← свайп: в сегодня / неделю';
+  }
+
+  function renderChips() {
+    const el = $('chips'); el.innerHTML = '';
+    const laterCnt = byTag().filter((t) => t.group === 'later').length;
+
+    const ov = document.createElement('button');
+    ov.className = 'chip' + (activeView === 'all' && !activeTag ? ' active' : '');
+    ov.textContent = 'Обзор';
+    ov.onclick = () => { activeView = 'all'; activeTag = ''; haptic(); render(); };
+    el.appendChild(ov);
+
+    if (laterCnt > 0 || activeView === 'later') {
+      const lt = document.createElement('button');
+      lt.className = 'chip' + (activeView === 'later' ? ' active' : '');
+      lt.textContent = `Потом (${laterCnt})`;
+      lt.onclick = () => { activeView = activeView === 'later' ? 'all' : 'later'; haptic(); render(); };
+      el.appendChild(lt);
+    }
+
+    for (const tag of tags()) {
+      const cnt = data.todos.filter((t) => t.tag === tag).length;
+      const b = document.createElement('button');
+      b.className = 'chip' + (activeTag === tag ? ' active' : '');
+      b.textContent = cnt ? `${tag} · ${cnt}` : tag;
+      b.onclick = () => { activeTag = activeTag === tag ? '' : tag; haptic(); render(); };
+      el.appendChild(b);
+    }
+  }
+
+  function swipe(wrap, card, t) {
+    let x0 = 0, y0 = 0, dx = 0, on = false, horiz = null;
+    card.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = true; horiz = null; card.classList.add('dragging'); }, { passive: true });
+    card.addEventListener('touchmove', (e) => {
+      if (!on) return;
+      const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (horiz === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) horiz = Math.abs(mx) > Math.abs(my);
+      if (!horiz) return;
+      dx = Math.max(-110, Math.min(110, mx));
+      card.style.transform = `translateX(${dx}px)`;
+      wrap.classList.toggle('swiping-right', dx > 20); wrap.classList.toggle('swiping-left', dx < -20);
+    }, { passive: true });
+    card.addEventListener('touchend', () => {
+      if (!on) return; on = false;
+      card.classList.remove('dragging'); wrap.classList.remove('swiping-right', 'swiping-left');
+      if (horiz && dx > 72) { card.style.transform = 'translateX(120%)'; card.style.opacity = '0'; haptic('medium'); setTimeout(() => done(t), 140); }
+      else if (horiz && dx < -72) { card.style.transform = ''; const to = t.group === 'today' ? 'week' : 'today'; haptic(); op(t.id, { op: 'move', group: to }, `→ В «${NAMES[to]}»: ${t.title}`, { op: 'move', group: t.group }); }
+      else card.style.transform = '';
+    });
+  }
+  const done = (t) => op(t.id, { op: 'done' }, `✓ ${t.title}`, { op: 'reopen' });
+
+  function makeCard(t, idx) {
+    const wrap = document.createElement('div'); wrap.className = 'task-wrap';
+    const bg = document.createElement('div'); bg.className = 'swipe-bg';
+    bg.innerHTML = `<span class="swipe-bg-left">✓ ГОТОВО</span><span class="swipe-bg-right">${t.group === 'today' ? '⚪️ НЕДЕЛЯ' : '🟠 СЕГОДНЯ'}</span>`;
+    wrap.appendChild(bg);
+    const accent = t.late && t.group !== 'wait' ? ' late-accent' : t.group === 'today' ? ' today-accent' : t.group === 'wait' ? ' wait-accent' : '';
+    const card = document.createElement('div'); card.className = 'task-card' + accent;
+    const chk = document.createElement('button'); chk.className = 'check-btn'; chk.textContent = '✓';
+    chk.onclick = (e) => { e.stopPropagation(); chk.classList.add('checked'); haptic('medium'); setTimeout(() => done(t), 120); };
+    const body = document.createElement('div'); body.className = 'task-body';
+    const title = document.createElement('div'); title.className = 'task-title'; title.textContent = t.title; body.appendChild(title);
+    const badges = [];
+    if (t.wait) badges.push(['waiting', `⏳ ${t.wait.note ? t.wait.note + ' · ' : ''}${t.wait.days} дн.`]);
+    else if (t.due) badges.push([t.late ? 'late' : 'due', `${t.late ? '▲' : '⏱'} ${t.due}`]);
+    if (t.tag) badges.push(['tag', t.tag]);
+    if (badges.length) {
+      const meta = document.createElement('div'); meta.className = 'task-meta';
+      for (const [cls, txt] of badges) { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = txt; meta.appendChild(b); }
+      body.appendChild(meta);
+    }
+    const num = document.createElement('div'); num.className = 'task-idx'; num.textContent = pad(idx);
+    card.append(chk, body, num);
+    card.onclick = () => openSheet(t);
+    swipe(wrap, card, t);
+    wrap.appendChild(card);
+    return wrap;
+  }
+
+  function renderSection(list, title, items, cls, startIdx) {
+    if (!items.length) return startIdx;
+    const hd = document.createElement('div');
+    hd.className = 'sec-hd' + (cls ? ' ' + cls : '');
+    hd.innerHTML = `<span>${title}</span><span>${items.length}</span>`;
+    list.appendChild(hd);
+    for (const t of items) list.appendChild(makeCard(t, ++startIdx));
+    return startIdx;
+  }
+
+  function render() {
+    renderKpis(); renderChips();
+    const list = $('list'); list.innerHTML = '';
+    const pool = byTag();
+
+    if (activeView === 'all') {
+      const today = pool.filter((t) => t.group === 'today');
+      const wait = pool.filter((t) => t.group === 'wait');
+      const week = pool.filter((t) => t.group === 'week');
+      const later = pool.filter((t) => t.group === 'later');
+      if (!pool.length) {
+        list.innerHTML = `<div class="empty"><div class="empty-icon">✓</div><div class="empty-title">Список чист</div><div class="empty-sub">${activeTag ? `По тегу ${activeTag} открытых дел нет.` : 'Добавь дело внизу или напиши/надиктуй в тему «✅ Дела».'}</div></div>`;
+      } else {
+        let idx = 0;
+        idx = renderSection(list, '🟠 Сегодня и просрочено', today, 'hot', idx);
+        idx = renderSection(list, '⏳ Жду ответа', wait, 'wait', idx);
+        idx = renderSection(list, '⚪️ На неделе', week, '', idx);
+        if (later.length) {
+          const btn = document.createElement('button');
+          btn.className = 'sec-hd sec-toggle';
+          btn.innerHTML = `<span>▪️ Потом (${later.length})</span><span>${showLater ? '▴' : '▾'}</span>`;
+          btn.onclick = () => { showLater = !showLater; haptic(); render(); };
+          list.appendChild(btn);
+          if (showLater) for (const t of later) list.appendChild(makeCard(t, ++idx));
+        }
+      }
+    } else {
+      const visible = activeView === 'late'
+        ? pool.filter((t) => t.late && t.group !== 'wait')
+        : pool.filter((t) => t.group === activeView);
+      if (!visible.length) {
+        const msg = activeView === 'late' ? 'Просроченных дел нет — отлично.'
+          : activeView === 'wait' ? 'Ничего не ждёшь. В «Жду» — дела, где мяч у клиента.'
+          : 'Добавь дело внизу или напиши/надиктуй в тему «✅ Дела».';
+        list.innerHTML = `<div class="empty"><div class="empty-icon">✓</div><div class="empty-title">Здесь чисто</div><div class="empty-sub">${msg}</div></div>`;
+      } else {
+        visible.forEach((t, i) => list.appendChild(makeCard(t, i + 1)));
+      }
+    }
+
+    const d = data.done || [];
+    $('done-section').style.display = d.length ? 'block' : 'none';
+    $('done-label').textContent = `✓ Закрыто сегодня (${d.length})`;
+    $('done-arrow').textContent = showDone ? '▴' : '▾';
+    $('done-list').style.display = showDone ? 'block' : 'none';
+    $('done-list').innerHTML = '';
+    for (const x of d) {
+      const row = document.createElement('div'); row.className = 'done-item';
+      const s = document.createElement('span'); s.textContent = x.title + (x.tag ? ' ' + x.tag : '');
+      const rb = document.createElement('button'); rb.className = 'restore-btn'; rb.textContent = '↩ Вернуть';
+      rb.onclick = () => { haptic(); op(x.id, { op: 'reopen' }); };
+      row.append(s, rb); $('done-list').appendChild(row);
+    }
+  }
+
+  $('done-toggle').onclick = () => { showDone = !showDone; render(); };
+  document.querySelectorAll('.kpi').forEach((el) => {
+    el.onclick = () => {
+      const f = el.dataset.filter;
+      activeView = activeView === f ? 'all' : f;
+      haptic();
+      render();
+    };
+  });
+
+  $('add-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const input = $('add-input'); const raw = input.value.trim();
+    if (!raw) return;
+    const text = activeTag && !/#[\p{L}\p{N}_]+/u.test(raw) ? `${raw} ${activeTag}` : raw;
+    const targetGroup = ['today', 'week', 'later'].includes(activeView) ? activeView : null;
+    input.disabled = true; status('разбираю…');
+    try {
+      const r = await api('todos', { text, group: targetGroup });
+      data = r; status(); render(); input.value = ''; haptic('medium');
+      showToast(`+ ${(r.titles || []).join(' · ') || 'добавлено'}`, null);
+    } catch (err) { status(err.message, true); }
+    input.disabled = false;
+  };
+
+  function syncPills() {
+    document.querySelectorAll('#edit-buckets .pill').forEach((p) => p.classList.toggle('active', p.dataset.b === draftGroup));
+    document.querySelectorAll('#edit-tags .pill').forEach((p) => p.classList.toggle('active', p.dataset.t === draftTag));
+  }
+  function openSheet(t) {
+    editing = t; draftGroup = t.group; draftTag = t.tag || '';
+    $('edit-title').value = t.title;
+    $('edit-hint').textContent = t.wait ? `⏳ ждёшь ${t.wait.days} дн.${t.wait.note ? ': ' + t.wait.note : ''}` : t.due ? `⏱ срок: ${t.due}${t.late ? ' (просрочено)' : ''}` : '';
+    const row = $('edit-tags'); row.innerHTML = '';
+    for (const tag of ['', ...tags()]) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.dataset.t = tag; b.textContent = tag || 'Без тега';
+      b.onclick = () => { draftTag = tag; syncPills(); }; row.appendChild(b);
+    }
+    syncPills();
+    $('backdrop').classList.add('open'); $('sheet').classList.add('open'); haptic();
+  }
+  function closeSheet() { $('backdrop').classList.remove('open'); $('sheet').classList.remove('open'); editing = null; }
+  $('backdrop').onclick = closeSheet;
+  document.querySelectorAll('#edit-buckets .pill').forEach((p) => p.onclick = () => { draftGroup = p.dataset.b; syncPills(); });
+  $('btn-done-sheet').onclick = () => { const t = editing; if (!t) return; closeSheet(); haptic('medium'); done(t); };
+  $('btn-save').onclick = () => {
+    const t = editing; if (!t) return;
+    const title = $('edit-title').value.trim(); if (!title) return;
+    closeSheet(); haptic('medium');
+    if (title === t.title && draftTag === t.tag && draftGroup === t.group) return;
+    op(t.id, { op: 'edit', title, tag: draftTag, group: draftGroup });
+  };
+  $('btn-delete').onclick = () => { const t = editing; if (!t) return; closeSheet(); haptic('medium'); op(t.id, { op: 'delete' }, `Удалено: ${t.title}`, { op: 'reopen' }); };
+
+  // Автозакрытие при сворачивании / уходе на экран «Домой» iOS:
+  // убирает наслоение шторок («Дела QAPSHYQ и ещё 1») при повторном запуске с ярлыка.
+  const closeOnHide = () => {
+    if (!initData) return;
+    try { tg?.close?.(); } catch {}
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) closeOnHide();
+    else load(true);
+  });
+  try { tg?.onEvent?.('deactivated', closeOnHide); } catch {}
+
+  const btnHome = $('btn-home');
+  if (btnHome && typeof tg?.addToHomeScreen === 'function') {
+    const syncHomeBtn = (st) => {
+      btnHome.style.display = (st === 'added' || st === 'unsupported') ? 'none' : 'inline-flex';
+    };
+    if (typeof tg.checkHomeScreenStatus === 'function') {
+      try { tg.checkHomeScreenStatus(syncHomeBtn); } catch { syncHomeBtn('unknown'); }
+    } else {
+      syncHomeBtn('unknown');
+    }
+    btnHome.onclick = () => {
+      haptic('light');
+      try { tg.addToHomeScreen(); } catch {}
+    };
+    try {
+      tg.onEvent?.('homeScreenAdded', () => {
+        btnHome.style.display = 'none';
+        haptic('medium');
+        showToast('Ярлык добавлен на экран «Домой»', null);
+      });
+    } catch {}
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
